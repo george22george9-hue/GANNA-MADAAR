@@ -15,7 +15,10 @@ const globalForDb = globalThis as unknown as {
 };
 
 async function createDb(): Promise<DbClient> {
-  const databaseUrl = process.env.DATABASE_URL;
+  const databaseUrl =
+    process.env.DATABASE_URL ||
+    process.env.POSTGRES_URL ||
+    process.env.NEON_DATABASE_URL;
 
   if (databaseUrl && databaseUrl.startsWith("postgres")) {
     const pool = new Pool({
@@ -26,8 +29,9 @@ async function createDb(): Promise<DbClient> {
     return drizzlePg(pool, { schema });
   }
 
-  // Zero-config local PostgreSQL via PGlite persisted on disk
-  const dataDir = path.join(process.cwd(), ".data", "pglite");
+  // Zero-config local PostgreSQL via PGlite (use /tmp on read-only serverless FS)
+  const baseDir = process.env.VERCEL ? "/tmp" : process.cwd();
+  const dataDir = path.join(baseDir, ".data", "pglite");
   if (!fs.existsSync(dataDir)) {
     fs.mkdirSync(dataDir, { recursive: true });
   }
