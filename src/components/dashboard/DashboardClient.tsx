@@ -18,6 +18,7 @@ import { ProgressRing } from "@/components/ui/ProgressRing";
 import { useOffline } from "@/components/providers/OfflineProvider";
 import { useToast } from "@/components/providers/ToastProvider";
 import { getGreetingArabic } from "@/lib/dates";
+import { gText } from "@/lib/gender";
 import { PRAYER_LABELS, PRAYER_ORDER, type PrayerKey } from "@/lib/prayer-times";
 import type { DashboardSectionPref } from "@/db/schema";
 
@@ -351,7 +352,11 @@ export function DashboardClient({
               value={focus}
               onChange={(e) => setFocus(e.target.value)}
               onBlur={handleSaveFocus}
-              placeholder="ما أهم شيء واحد يهمكِ إنجازه اليوم بهدوء؟"
+              placeholder={gText(
+                user.gender,
+                "ما أهم شيء واحد يهمكِ إنجازه اليوم بهدوء؟",
+                "ما أهم شيء واحد يهمك إنجازه اليوم بهدوء؟"
+              )}
               className="flex-1 rounded-2xl px-4 py-2.5 text-sm border outline-none"
               style={{
                 backgroundColor: "var(--bg-page)",
@@ -585,7 +590,11 @@ export function DashboardClient({
 
             {habits.length === 0 ? (
               <p className="text-sm py-6 text-center" style={{ color: "var(--text-muted)" }}>
-                لم تضيفي عادات بعد — يمكنكِ إضافتها من صفحة العادات.
+                {gText(
+                  user.gender,
+                  "لم تضيفي عادات بعد — يمكنكِ إضافتها من صفحة العادات.",
+                  "لم تضف عادات بعد — يمكنك إضافتها من صفحة العادات."
+                )}
               </p>
             ) : (
               <div className="space-y-2.5">
@@ -648,7 +657,7 @@ export function DashboardClient({
                 type="text"
                 value={newTaskTitle}
                 onChange={(e) => setNewTaskTitle(e.target.value)}
-                placeholder="أضيفي مهمة لليوم..."
+                placeholder={gText(user.gender, "أضيفي مهمة لليوم...", "أضف مهمة لليوم...")}
                 className="flex-1 rounded-2xl px-4 py-2.5 text-sm border outline-none"
                 style={{
                   backgroundColor: "var(--bg-page)",
@@ -667,7 +676,11 @@ export function DashboardClient({
 
             {tasksList.length === 0 ? (
               <p className="text-sm py-6 text-center" style={{ color: "var(--text-muted)" }}>
-                لا توجد مهام مسجلة لليوم. استمتعي بيوم خفيف أو أضيفي مهمة جديدة.
+                {gText(
+                  user.gender,
+                  "لا توجد مهام مسجلة لليوم. استمتعي بيوم خفيف أو أضيفي مهمة جديدة.",
+                  "لا توجد مهام مسجلة لليوم. استمتع بيوم خفيف أو أضف مهمة جديدة."
+                )}
               </p>
             ) : (
               <div className="space-y-2">

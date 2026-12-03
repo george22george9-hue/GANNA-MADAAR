@@ -6,6 +6,7 @@ import { Settings, Sun, Moon } from "lucide-react";
 import { CITIES } from "@/config/app";
 import { useTheme } from "@/components/providers/ThemeProvider";
 import { useToast } from "@/components/providers/ToastProvider";
+import { gText } from "@/lib/gender";
 import type { DashboardSectionPref, PrayerOffsets } from "@/db/schema";
 
 interface SettingsProps {
@@ -90,7 +91,11 @@ export function SettingsClient({ initialUser }: SettingsProps) {
           <span>الإعدادات والتخصيص</span>
         </h1>
         <p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>
-          خصّصي التطبيق، اسمكِ، مواقيت الصلاة، والأقسام الظاهرة في الصفحة الرئيسية.
+          {gText(
+            gender,
+            "خصّصي التطبيق، اسمكِ، مواقيت الصلاة، والأقسام الظاهرة في الصفحة الرئيسية.",
+            "خصّص التطبيق، اسمك، مواقيت الصلاة، والأقسام الظاهرة في الصفحة الرئيسية."
+          )}
         </p>
       </div>
 
@@ -100,7 +105,7 @@ export function SettingsClient({ initialUser }: SettingsProps) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs mb-1" style={{ color: "var(--text-secondary)" }}>
-                اسمكِ
+                {gText(gender, "اسمكِ", "اسمك")}
               </label>
               <input
                 type="text"
@@ -279,7 +284,11 @@ export function SettingsClient({ initialUser }: SettingsProps) {
         <section className="card-surface p-5 sm:p-6 space-y-3">
           <h2 className="text-base font-bold">تخصيص أقسام الصفحة الرئيسية</h2>
           <p className="text-xs" style={{ color: "var(--text-secondary)" }}>
-            أخفي أي قسم لا تحتاجينه حاليًا لتبقى صفحتكِ هادئة.
+            {gText(
+              gender,
+              "أخفي أي قسم لا تحتاجينه حاليًا لتبقى صفحتكِ هادئة.",
+              "أخفِ أي قسم لا تحتاجه حاليًا لتبقى صفحتك هادئة."
+            )}
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
             {sections.map((s) => (

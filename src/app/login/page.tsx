@@ -44,7 +44,7 @@ export default function LoginPage() {
       router.push("/");
       router.refresh();
     } catch {
-      setError("تعذر الاتصال بالخادم، حاولي مجددًا");
+      setError("تعذر الاتصال بالخادم، حاول مجددًا");
       setLoading(false);
     }
   };
@@ -67,7 +67,7 @@ export default function LoginPage() {
             {APP_CONFIG.defaultName}
           </h1>
           <p className="text-xs mt-1.5" style={{ color: "var(--text-secondary)" }}>
-            أهلًا بعودتكِ إلى مساحتكِ الهادئة
+            أهلًا بعودتك إلى مساحتك الهادئة
           </p>
         </div>
 
@@ -174,9 +174,9 @@ export default function LoginPage() {
         </form>
 
         <p className="text-center text-xs mt-6" style={{ color: "var(--text-secondary)" }}>
-          أول مرة تستخدمين التطبيق؟{" "}
+          أول مرة تستخدم التطبيق؟{" "}
           <Link href="/register" className="font-bold underline" style={{ color: "var(--sage-deep)" }}>
-            أنشئي حسابكِ الآن
+            أنشئ حسابك الآن
           </Link>
         </p>
         <p className="text-center text-[11px] mt-4 pt-3 border-t" style={{ borderColor: "var(--border-soft)", color: "var(--text-muted)" }}>

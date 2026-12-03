@@ -43,6 +43,7 @@ export default async function GrowthPage() {
     <AppShell appName={user.appName} userName={user.name}>
       <GrowthClient
         today={today}
+        gender={(user.gender as "female" | "male") || "female"}
         initialGoals={userGoals}
         initialMilestones={milestones}
         initialLearning={learning}

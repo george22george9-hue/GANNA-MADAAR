@@ -11,7 +11,7 @@ export default async function AnalyticsPage() {
 
   return (
     <AppShell appName={user.appName} userName={user.name}>
-      <AnalyticsClient />
+      <AnalyticsClient gender={(user.gender as "female" | "male") || "female"} />
     </AppShell>
   );
 }

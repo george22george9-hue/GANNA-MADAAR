@@ -33,6 +33,7 @@ export default async function RoutinesPage() {
     <AppShell appName={user.appName} userName={user.name}>
       <RoutinesClient
         today={today}
+        gender={(user.gender as "female" | "male") || "female"}
         initialMorningDone={checkin?.morningRoutineDone ?? []}
         initialNightDone={checkin?.nightRoutineDone ?? []}
         initialWeeklyDone={checkin?.weeklyResetDone ?? []}

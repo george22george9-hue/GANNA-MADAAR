@@ -14,10 +14,12 @@ import {
 import { ARABIC_DAYS_SHORT } from "@/lib/dates";
 import { useOffline } from "@/components/providers/OfflineProvider";
 import { useToast } from "@/components/providers/ToastProvider";
+import { gText } from "@/lib/gender";
 import type { WorkoutExercise } from "@/db/schema";
 
 interface HealthProps {
   today: string;
+  gender?: "female" | "male";
   waterGoalCups: number;
   trackMacrosInitial: boolean;
   initialWorkouts: {
@@ -57,6 +59,7 @@ interface HealthProps {
 
 export function HealthClient({
   today,
+  gender = "female",
   waterGoalCups,
   trackMacrosInitial,
   initialWorkouts,
@@ -233,7 +236,11 @@ export function HealthClient({
       <div>
         <h1 className="text-2xl font-bold">الصحة واللياقة والتغذية</h1>
         <p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>
-          العناية بجسدكِ مصدر قوة وراحة، دون ضغط أو مبالغة.
+          {gText(
+            gender,
+            "العناية بجسدكِ مصدر قوة وراحة، دون ضغط أو مبالغة.",
+            "العناية بجسدك مصدر قوة وراحة، دون ضغط أو مبالغة."
+          )}
         </p>
       </div>
 

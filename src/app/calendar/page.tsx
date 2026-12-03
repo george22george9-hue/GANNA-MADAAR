@@ -27,6 +27,7 @@ export default async function CalendarPage() {
     <AppShell appName={user.appName} userName={user.name}>
       <CalendarClient
         today={today}
+        gender={(user.gender as "female" | "male") || "female"}
         initialTasks={userTasks}
         subjects={userSubjects}
         workouts={userWorkouts}

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { BarChart3, TrendingUp, Award, Droplets, Moon, BookOpen, Dumbbell } from "lucide-react";
+import { gText } from "@/lib/gender";
 
 interface AnalyticsData {
   dailySeries: {
@@ -28,7 +29,7 @@ interface AnalyticsData {
   };
 }
 
-export function AnalyticsClient() {
+export function AnalyticsClient({ gender = "female" }: { gender?: "female" | "male" }) {
   const [data, setData] = useState<AnalyticsData | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -77,7 +78,11 @@ export function AnalyticsClient() {
           <span>التحليلات والرؤى</span>
         </h1>
         <p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>
-          نظرة لطيفة على تقدمكِ الأسبوعي والشهري لمساعدتكِ على التوازن.
+          {gText(
+            gender,
+            "نظرة لطيفة على تقدمكِ الأسبوعي والشهري لمساعدتكِ على التوازن.",
+            "نظرة لطيفة على تقدمك الأسبوعي والشهري لمساعدتك على التوازن."
+          )}
         </p>
       </div>
 
@@ -194,8 +199,16 @@ export function AnalyticsClient() {
         <TrendingUp className="w-5 h-5 shrink-0" style={{ color: "var(--sage)" }} />
         <p className="text-sm leading-relaxed">
           {summary.habitCompletionRate >= 70
-            ? "استمراريتكِ هذا الأسبوع رائعة ومتزنة، حافظي على هذا الإيقاع الهادئ."
-            : "خطواتكِ الصغيرة اليوم تبني عادة الغد؛ اختاري عادة واحدة فقط للتركيز عليها غدًا."}
+            ? gText(
+                gender,
+                "استمراريتكِ هذا الأسبوع رائعة ومتزنة، حافظي على هذا الإيقاع الهادئ.",
+                "استمراريتك هذا الأسبوع رائعة ومتزنة، حافظ على هذا الإيقاع الهادئ."
+              )
+            : gText(
+                gender,
+                "خطواتكِ الصغيرة اليوم تبني عادة الغد؛ اختاري عادة واحدة فقط للتركيز عليها غدًا.",
+                "خطواتك الصغيرة اليوم تبني عادة الغد؛ اختر عادة واحدة فقط للتركيز عليها غدًا."
+              )}
         </p>
       </section>
     </div>

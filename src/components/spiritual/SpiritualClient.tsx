@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { PRAYER_LABELS, PRAYER_ORDER, type PrayerKey } from "@/lib/prayer-times";
 import { addDaysISO, getLastNDays } from "@/lib/dates";
+import { gText } from "@/lib/gender";
 import { useOffline } from "@/components/providers/OfflineProvider";
 import { useToast } from "@/components/providers/ToastProvider";
 
@@ -184,7 +185,13 @@ export function SpiritualClient({
       quranAyahs,
       quranReflection,
     });
-    showToast("تقبل الله منكِ، تم حفظ ورد اليوم");
+    showToast(
+      gText(
+        gender,
+        "تقبل الله منكِ، تم حفظ ورد اليوم",
+        "تقبل الله منك، تم حفظ ورد اليوم"
+      )
+    );
   };
 
   const handleAddWorship = async (e: React.FormEvent) => {
@@ -233,7 +240,11 @@ export function SpiritualClient({
             <span>السكينة والعبادات</span>
           </h1>
           <p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>
-            سجلكِ الشخصي بينكِ وبين الله — خطوة هادئة ومستمرة برفق.
+            {gText(
+              gender,
+              "سجلكِ الشخصي بينكِ وبين الله — خطوة هادئة ومستمرة برفق.",
+              "سجلك الشخصي بينك وبين الله — خطوة هادئة ومستمرة برفق."
+            )}
           </p>
         </div>
         <div
@@ -421,7 +432,11 @@ export function SpiritualClient({
                 type="text"
                 value={newWorshipTitle}
                 onChange={(e) => setNewWorshipTitle(e.target.value)}
-                placeholder="أضيفي عبادة (مثال: صلاة الضحى، صدقة)"
+                placeholder={gText(
+                  gender,
+                  "أضيفي عبادة (مثال: صلاة الضحى، صدقة)",
+                  "أضف عبادة (مثال: صلاة الضحى، صدقة)"
+                )}
                 className="flex-1 rounded-2xl px-3.5 py-2 text-sm border outline-none"
                 style={{ backgroundColor: "var(--bg-page)", borderColor: "var(--border-soft)" }}
               />
@@ -527,7 +542,11 @@ export function SpiritualClient({
               placeholder={
                 isChristian
                   ? "مثال: إنجيل يوحنا الإصحاح 3 — آية لمست قلبك اليوم أو تأمل..."
-                  : "آية استوقفتكِ اليوم، أو دعاء قريب إلى قلبكِ..."
+                  : gText(
+                      gender,
+                      "آية استوقفتكِ اليوم، أو دعاء قريب إلى قلبكِ...",
+                      "آية استوقفتك اليوم، أو دعاء قريب إلى قلبك..."
+                    )
               }
               className="w-full rounded-2xl px-4 py-3 text-sm border outline-none"
               style={{ backgroundColor: "var(--bg-page)", borderColor: "var(--border-soft)" }}

@@ -5,6 +5,7 @@ import { Repeat, Plus, Check, Pause, Play, Trash2, Flame } from "lucide-react";
 import { ARABIC_DAYS_SHORT, addDaysISO, getLastNDays } from "@/lib/dates";
 import { useOffline } from "@/components/providers/OfflineProvider";
 import { useToast } from "@/components/providers/ToastProvider";
+import { gText } from "@/lib/gender";
 
 interface Habit {
   id: string;
@@ -23,10 +24,12 @@ interface HabitLog {
 
 export function HabitsClient({
   today,
+  gender = "female",
   initialHabits,
   initialLogs,
 }: {
   today: string;
+  gender?: "female" | "male";
   initialHabits: Habit[];
   initialLogs: HabitLog[];
 }) {

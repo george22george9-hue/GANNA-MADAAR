@@ -5,9 +5,11 @@ import { CalendarDays, Plus, Check, ChevronRight, ChevronLeft, Trash2 } from "lu
 import { ARABIC_DAYS_SHORT, addDaysISO, getTodayISO } from "@/lib/dates";
 import { useOffline } from "@/components/providers/OfflineProvider";
 import { useToast } from "@/components/providers/ToastProvider";
+import { gText } from "@/lib/gender";
 
 interface CalendarProps {
   today: string;
+  gender?: "female" | "male";
   initialTasks: {
     id: string;
     title: string;
@@ -23,6 +25,7 @@ interface CalendarProps {
 
 export function CalendarClient({
   today,
+  gender = "female",
   initialTasks,
   subjects,
   workouts,
@@ -123,7 +126,11 @@ export function CalendarClient({
             <span>التقويم والتخطيط</span>
           </h1>
           <p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>
-            مهامكِ، امتحاناتكِ، تمارينكِ، وخطتكِ في مكان واحد (اسحبي المهام لتغيير يومها).
+            {gText(
+              gender,
+              "مهامكِ، امتحاناتكِ، تمارينكِ، وخطتكِ في مكان واحد (اسحبي المهام لتغيير يومها).",
+              "مهامك، امتحاناتك، تمارينك، وخطتك في مكان واحد (اسحب المهام لتغيير يومها)."
+            )}
           </p>
         </div>
 

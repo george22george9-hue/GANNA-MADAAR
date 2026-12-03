@@ -25,7 +25,7 @@ export default function RegisterPage() {
     const trimmedId = identifier.trim();
 
     if (trimmedName.length < 2) {
-      setError("يرجى كتابة اسمكِ (حرفين على الأقل)");
+      setError("يرجى كتابة الاسم (حرفين على الأقل)");
       return;
     }
     if (trimmedId.length < 5) {
@@ -53,7 +53,7 @@ export default function RegisterPage() {
       router.push("/");
       router.refresh();
     } catch {
-      setError("تعذر الاتصال بالخادم، حاولي مجددًا");
+      setError("تعذر الاتصال بالخادم، حاول مجددًا");
       setLoading(false);
     }
   };
@@ -76,7 +76,7 @@ export default function RegisterPage() {
             {APP_CONFIG.defaultName}
           </h1>
           <p className="text-xs mt-1.5" style={{ color: "var(--text-secondary)" }}>
-            ابدئي رحلتكِ بتوازن وهدوء
+            ابدأ رحلتك بتوازن وهدوء
           </p>
         </div>
 
@@ -128,7 +128,7 @@ export default function RegisterPage() {
               autoComplete="name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="مثال: جنة"
+              placeholder="مثال: جنة / أحمد"
               className="w-full rounded-2xl px-4 py-3 text-sm border outline-none focus:ring-2 focus:ring-[#628455]/30"
               style={{
                 backgroundColor: "var(--bg-page)",
@@ -260,7 +260,7 @@ export default function RegisterPage() {
         </form>
 
         <p className="text-center text-xs mt-6" style={{ color: "var(--text-secondary)" }}>
-          لديكِ حساب بالفعل؟{" "}
+          لديك حساب بالفعل؟{" "}
           <Link href="/login" className="font-bold underline" style={{ color: "var(--sage-deep)" }}>
             تسجيل الدخول
           </Link>

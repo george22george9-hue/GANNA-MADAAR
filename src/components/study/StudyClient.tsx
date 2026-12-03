@@ -15,9 +15,11 @@ import {
 } from "lucide-react";
 import { useToast } from "@/components/providers/ToastProvider";
 import { useOffline } from "@/components/providers/OfflineProvider";
+import { gText } from "@/lib/gender";
 
 interface StudyProps {
   today: string;
+  gender?: "female" | "male";
   weeklyStudyGoalHours: number;
   weeklyMinutesInitial: number;
   initialSubjects: {
@@ -53,6 +55,7 @@ interface StudyProps {
 
 export function StudyClient({
   today,
+  gender = "female",
   weeklyStudyGoalHours,
   weeklyMinutesInitial,
   initialSubjects,
@@ -244,7 +247,11 @@ export function StudyClient({
             <span>الدراسة والإنتاجية</span>
           </h1>
           <p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>
-            نظمي موادكِ، جلسات التركيز، وخطتكِ الذكية للامتحانات بهدوء.
+            {gText(
+              gender,
+              "نظمي موادكِ، جلسات التركيز، وخطتكِ الذكية للامتحانات بهدوء.",
+              "نظّم موادك، جلسات التركيز، وخطتك الذكية للامتحانات بهدوء."
+            )}
           </p>
         </div>
         <div

@@ -27,7 +27,12 @@ export default async function HabitsPage() {
 
   return (
     <AppShell appName={user.appName} userName={user.name}>
-      <HabitsClient today={today} initialHabits={userHabits} initialLogs={logs} />
+      <HabitsClient
+        today={today}
+        gender={(user.gender as "female" | "male") || "female"}
+        initialHabits={userHabits}
+        initialLogs={logs}
+      />
     </AppShell>
   );
 }

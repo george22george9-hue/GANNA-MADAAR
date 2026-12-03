@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useOffline } from "@/components/providers/OfflineProvider";
 import { useToast } from "@/components/providers/ToastProvider";
+import { gText } from "@/lib/gender";
 
 const MORNING_STEPS = [
   { id: "m1", label: "صلاة الفجر وأذكار الصباح" },
@@ -40,6 +41,7 @@ const WEEKLY_RESET_STEPS = [
 
 export function RoutinesClient({
   today,
+  gender = "female",
   initialMorningDone,
   initialNightDone,
   initialWeeklyDone,
@@ -47,6 +49,7 @@ export function RoutinesClient({
   initialNotes,
 }: {
   today: string;
+  gender?: "female" | "male";
   initialMorningDone: string[];
   initialNightDone: string[];
   initialWeeklyDone: string[];
@@ -119,7 +122,11 @@ export function RoutinesClient({
             <span>الروتين، الملاحظات، ووضع التركيز</span>
           </h1>
           <p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>
-            طقوس صباحية ومسائية هادئة، مراجعة أسبوعية، وملاحظاتكِ السريعة.
+            {gText(
+              gender,
+              "طقوس صباحية ومسائية هادئة، مراجعة أسبوعية، وملاحظاتكِ السريعة.",
+              "طقوس صباحية ومسائية هادئة، مراجعة أسبوعية، وملاحظاتك السريعة."
+            )}
           </p>
         </div>
 
@@ -324,10 +331,19 @@ export function RoutinesClient({
               وضع التركيز الهادئ
             </span>
             <h2 className="text-2xl sm:text-3xl font-bold leading-relaxed">
-              {initialFocus || "ركّزي على خطوة واحدة فقط الآن، بهدوء وحضور."}
+              {initialFocus ||
+                gText(
+                  gender,
+                  "ركّزي على خطوة واحدة فقط الآن، بهدوء وحضور.",
+                  "ركّز على خطوة واحدة فقط الآن، بهدوء وحضور."
+                )}
             </h2>
             <p className="text-sm" style={{ color: "var(--text-secondary)" }}>
-              خذي نفسًا عميقًا، وأبعدي المشتتات لدقائق معدودة.
+              {gText(
+                gender,
+                "خذي نفسًا عميقًا، وأبعدي المشتتات لدقائق معدودة.",
+                "خذ نفسًا عميقًا، وأبعد المشتتات لدقائق معدودة."
+              )}
             </p>
           </div>
         </div>

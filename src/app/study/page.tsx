@@ -39,6 +39,7 @@ export default async function StudyPage() {
     <AppShell appName={user.appName} userName={user.name}>
       <StudyClient
         today={today}
+        gender={(user.gender as "female" | "male") || "female"}
         weeklyStudyGoalHours={user.weeklyStudyGoalHours}
         weeklyMinutesInitial={weeklyMinutes}
         initialSubjects={userSubjects}

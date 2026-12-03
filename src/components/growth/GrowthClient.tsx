@@ -13,9 +13,11 @@ import {
 } from "lucide-react";
 import { useToast } from "@/components/providers/ToastProvider";
 import { useOffline } from "@/components/providers/OfflineProvider";
+import { gText } from "@/lib/gender";
 
 interface GrowthProps {
   today: string;
+  gender?: "female" | "male";
   initialGoals: {
     id: string;
     title: string;
@@ -60,6 +62,7 @@ const GOAL_CATEGORIES = [
 
 export function GrowthClient({
   today,
+  gender = "female",
   initialGoals,
   initialMilestones,
   initialLearning,
@@ -240,7 +243,11 @@ export function GrowthClient({
           <span>التطوير الشخصي وأهدافي</span>
         </h1>
         <p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>
-          مساحة لأهدافكِ، قراءاتكِ، مهاراتكِ، وخواطركِ اليومية.
+          {gText(
+            gender,
+            "مساحة لأهدافكِ، قراءاتكِ، مهاراتكِ، وخواطركِ اليومية.",
+            "مساحة لأهدافك، قراءاتك، مهاراتك، وخواطرك اليومية."
+          )}
         </p>
       </div>
 

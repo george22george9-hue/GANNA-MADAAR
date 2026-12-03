@@ -51,6 +51,7 @@ export default async function HealthPage() {
     <AppShell appName={user.appName} userName={user.name}>
       <HealthClient
         today={today}
+        gender={(user.gender as "female" | "male") || "female"}
         waterGoalCups={user.waterGoalCups}
         trackMacrosInitial={user.trackNutritionMacros}
         initialWorkouts={userWorkouts}
