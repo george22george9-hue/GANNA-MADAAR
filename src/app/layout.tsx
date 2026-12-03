@@ -19,10 +19,13 @@ const cormorant = Cormorant_Garamond({
 });
 
 export const metadata: Metadata = {
-  title: `${APP_CONFIG.defaultName} — مساحتكِ الهادئة لتنظيم الحياة`,
+  title: `${APP_CONFIG.defaultName} — مساحتك الهادئة لتنظيم الحياة | MADAAR`,
   description:
-    "تطبيق شخصي متكامل لإدارة الحياة اليومية، العبادات، الصحة واللياقة، الدراسة، الأهداف والعادات.",
+    "تطبيق شخصي متكامل من منظمة MADAAR لإدارة الحياة اليومية، العبادات، الصحة واللياقة، الدراسة، الأهداف والعادات.",
   manifest: "/manifest.webmanifest",
+  verification: {
+    google: "JAmhd15VnbcVATtDF8fbFSKyQKH59QvOfVQHJjUJz0Q",
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
