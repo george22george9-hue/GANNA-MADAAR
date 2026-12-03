@@ -46,7 +46,8 @@ export default async function SpiritualPage() {
     user.latitude,
     user.longitude,
     new Date(),
-    user.prayerOffsets
+    user.prayerOffsets,
+    user.city
   );
 
   return (

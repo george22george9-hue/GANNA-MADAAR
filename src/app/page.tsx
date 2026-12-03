@@ -76,7 +76,8 @@ export default async function HomePage() {
     user.latitude,
     user.longitude,
     new Date(),
-    user.prayerOffsets
+    user.prayerOffsets,
+    user.city
   );
 
   const dayOfWeek = new Date().getDay();

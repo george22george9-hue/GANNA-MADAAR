@@ -1,5 +1,6 @@
 import { Coordinates, CalculationMethod, PrayerTimes } from "adhan";
 import type { PrayerOffsets } from "@/db/schema";
+import { CITIES } from "@/config/app";
 
 export type PrayerKey = "fajr" | "dhuhr" | "asr" | "maghrib" | "isha";
 
@@ -19,20 +20,42 @@ export const PRAYER_ORDER: PrayerKey[] = [
   "isha",
 ];
 
+function getMethod(methodName?: string) {
+  switch (methodName) {
+    case "UmmAlQura":
+      return CalculationMethod.UmmAlQura();
+    case "Dubai":
+      return CalculationMethod.Dubai();
+    case "Kuwait":
+      return CalculationMethod.Kuwait();
+    case "Qatar":
+      return CalculationMethod.Qatar();
+    case "Turkey":
+      return CalculationMethod.Turkey();
+    case "MuslimWorldLeague":
+      return CalculationMethod.MuslimWorldLeague();
+    default:
+      return CalculationMethod.Egyptian();
+  }
+}
+
 export function computePrayerTimes(
   latitude: number,
   longitude: number,
   date = new Date(),
-  offsets?: PrayerOffsets | null
+  offsets?: PrayerOffsets | null,
+  cityNameOrKey?: string | null
 ) {
+  const cityObj = CITIES.find(
+    (c) => c.name === cityNameOrKey || c.key === cityNameOrKey
+  );
+  const timeZone = cityObj?.tz || "Africa/Cairo";
+  const params = getMethod(cityObj?.method);
   const coords = new Coordinates(latitude, longitude);
-  const params = CalculationMethod.Egyptian();
   const pt = new PrayerTimes(coords, date, params);
 
-  const applyOffset = (d: Date, mins = 0) => {
-    const copy = new Date(d.getTime() + mins * 60_000);
-    return copy;
-  };
+  const applyOffset = (d: Date, mins = 0) =>
+    new Date(d.getTime() + mins * 60_000);
 
   const times: Record<PrayerKey, Date> = {
     fajr: applyOffset(pt.fajr, offsets?.fajr ?? 0),
@@ -43,14 +66,13 @@ export function computePrayerTimes(
   };
 
   const formatted: Record<PrayerKey, string> = {
-    fajr: formatTime(times.fajr),
-    dhuhr: formatTime(times.dhuhr),
-    asr: formatTime(times.asr),
-    maghrib: formatTime(times.maghrib),
-    isha: formatTime(times.isha),
+    fajr: formatTime(times.fajr, timeZone),
+    dhuhr: formatTime(times.dhuhr, timeZone),
+    asr: formatTime(times.asr, timeZone),
+    maghrib: formatTime(times.maghrib, timeZone),
+    isha: formatTime(times.isha, timeZone),
   };
 
-  // Determine next prayer
   const now = new Date();
   let nextPrayer: { key: PrayerKey; time: string } | null = null;
   for (const key of PRAYER_ORDER) {
@@ -66,8 +88,9 @@ export function computePrayerTimes(
   return { times, formatted, nextPrayer };
 }
 
-function formatTime(d: Date): string {
+function formatTime(d: Date, timeZone: string): string {
   return d.toLocaleTimeString("ar-EG", {
+    timeZone,
     hour: "2-digit",
     minute: "2-digit",
   });
