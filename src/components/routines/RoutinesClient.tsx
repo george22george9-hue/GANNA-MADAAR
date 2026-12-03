@@ -16,31 +16,11 @@ import {
 } from "lucide-react";
 import { useOffline } from "@/components/providers/OfflineProvider";
 import { useToast } from "@/components/providers/ToastProvider";
-import { gText } from "@/lib/gender";
-
-const MORNING_STEPS = [
-  { id: "m1", label: "صلاة الفجر وأذكار الصباح" },
-  { id: "m2", label: "كوب ماء دافئ / ترطيب" },
-  { id: "m3", label: "ترتيب السرير وتنفس هادئ" },
-  { id: "m4", label: "تحديد أولوية اليوم (Today's Focus)" },
-];
-
-const NIGHT_STEPS = [
-  { id: "n1", label: "أذكار المساء والوتر" },
-  { id: "n2", label: "تجهيز ملابس ومهام الغد" },
-  { id: "n3", label: "تدوين 3 نعم للامتنان" },
-  { id: "n4", label: "ترك الهاتف قبل النوم بـ 30 دقيقة" },
-];
-
-const WEEKLY_RESET_STEPS = [
-  { id: "w1", label: "مراجعة إنجازات الأسبوع بلطف" },
-  { id: "w2", label: "تنظيف المكتب وترتيب الغرفة" },
-  { id: "w3", label: "تخطيط جدول التمارين والوجبات" },
-  { id: "w4", label: "مراجعة مواعيد الدراسة والأهداف" },
-];
+import { getProfileConfig } from "@/lib/profile-config";
 
 export function RoutinesClient({
   today,
+  religion = "muslim",
   gender = "female",
   initialMorningDone,
   initialNightDone,
@@ -49,6 +29,7 @@ export function RoutinesClient({
   initialNotes,
 }: {
   today: string;
+  religion?: "muslim" | "christian";
   gender?: "female" | "male";
   initialMorningDone: string[];
   initialNightDone: string[];
@@ -56,6 +37,10 @@ export function RoutinesClient({
   initialFocus: string;
   initialNotes: { id: string; content: string }[];
 }) {
+  const cfg = getProfileConfig(religion, gender);
+  const MORNING_STEPS = cfg.morningRoutineSteps;
+  const NIGHT_STEPS = cfg.nightRoutineSteps;
+  const WEEKLY_RESET_STEPS = cfg.weeklyResetSteps;
   const { safeMutate } = useOffline();
   const { showToast } = useToast();
 
@@ -122,8 +107,7 @@ export function RoutinesClient({
             <span>الروتين، الملاحظات، ووضع التركيز</span>
           </h1>
           <p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>
-            {gText(
-              gender,
+            {cfg.t(
               "طقوس صباحية ومسائية هادئة، مراجعة أسبوعية، وملاحظاتكِ السريعة.",
               "طقوس صباحية ومسائية هادئة، مراجعة أسبوعية، وملاحظاتك السريعة."
             )}
@@ -276,7 +260,10 @@ export function RoutinesClient({
             type="text"
             value={noteText}
             onChange={(e) => setNoteText(e.target.value)}
-            placeholder="دوّني فكرة سريعة أو تذكيرًا..."
+            placeholder={cfg.t(
+              "دوّني فكرة سريعة أو تذكيرًا...",
+              "دوّن فكرة سريعة أو تذكيرًا..."
+            )}
             className="flex-1 rounded-2xl px-4 py-2.5 text-sm border outline-none"
             style={{ backgroundColor: "var(--bg-page)", borderColor: "var(--border-soft)" }}
           />
@@ -332,15 +319,13 @@ export function RoutinesClient({
             </span>
             <h2 className="text-2xl sm:text-3xl font-bold leading-relaxed">
               {initialFocus ||
-                gText(
-                  gender,
+                cfg.t(
                   "ركّزي على خطوة واحدة فقط الآن، بهدوء وحضور.",
                   "ركّز على خطوة واحدة فقط الآن، بهدوء وحضور."
                 )}
             </h2>
             <p className="text-sm" style={{ color: "var(--text-secondary)" }}>
-              {gText(
-                gender,
+              {cfg.t(
                 "خذي نفسًا عميقًا، وأبعدي المشتتات لدقائق معدودة.",
                 "خذ نفسًا عميقًا، وأبعد المشتتات لدقائق معدودة."
               )}

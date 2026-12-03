@@ -6,7 +6,7 @@ import { Settings, Sun, Moon } from "lucide-react";
 import { CITIES } from "@/config/app";
 import { useTheme } from "@/components/providers/ThemeProvider";
 import { useToast } from "@/components/providers/ToastProvider";
-import { gText } from "@/lib/gender";
+import { getProfileConfig } from "@/lib/profile-config";
 import type { DashboardSectionPref, PrayerOffsets } from "@/db/schema";
 
 interface SettingsProps {
@@ -42,6 +42,7 @@ export function SettingsClient({ initialUser }: SettingsProps) {
   const [sections, setSections] = useState(initialUser.dashboardSections);
   const [offsets, setOffsets] = useState(initialUser.prayerOffsets);
   const [saving, setSaving] = useState(false);
+  const cfg = getProfileConfig(religion, gender);
 
   const toggleSection = (id: string) => {
     setSections((prev) =>
@@ -91,10 +92,9 @@ export function SettingsClient({ initialUser }: SettingsProps) {
           <span>الإعدادات والتخصيص</span>
         </h1>
         <p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>
-          {gText(
-            gender,
-            "خصّصي التطبيق، اسمكِ، مواقيت الصلاة، والأقسام الظاهرة في الصفحة الرئيسية.",
-            "خصّص التطبيق، اسمك، مواقيت الصلاة، والأقسام الظاهرة في الصفحة الرئيسية."
+          {cfg.t(
+            "خصّصي التطبيق، اسمكِ، أهدافكِ، والأقسام الظاهرة في الصفحة الرئيسية.",
+            "خصّص التطبيق، اسمك، أهدافك، والأقسام الظاهرة في الصفحة الرئيسية."
           )}
         </p>
       </div>
@@ -105,7 +105,7 @@ export function SettingsClient({ initialUser }: SettingsProps) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs mb-1" style={{ color: "var(--text-secondary)" }}>
-                {gText(gender, "اسمكِ", "اسمك")}
+                {cfg.t("اسمكِ", "اسمك")}
               </label>
               <input
                 type="text"
@@ -189,25 +189,29 @@ export function SettingsClient({ initialUser }: SettingsProps) {
         </section>
 
         <section className="card-surface p-5 sm:p-6 space-y-4">
-          <h2 className="text-base font-bold">مواقيت الصلاة والأهداف</h2>
+          <h2 className="text-base font-bold">
+            {cfg.isChristian ? "الأهداف اليومية والأسبوعية" : "مواقيت الصلاة والأهداف"}
+          </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs mb-1" style={{ color: "var(--text-secondary)" }}>
-                المدينة
-              </label>
-              <select
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-                className="w-full rounded-2xl px-3.5 py-2.5 text-sm border outline-none"
-                style={{ backgroundColor: "var(--bg-page)", borderColor: "var(--border-soft)" }}
-              >
-                {CITIES.map((c) => (
-                  <option key={c.key} value={c.name}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+            {!cfg.isChristian && (
+              <div>
+                <label className="block text-xs mb-1" style={{ color: "var(--text-secondary)" }}>
+                  المدينة (لحساب مواقيت الصلاة)
+                </label>
+                <select
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                  className="w-full rounded-2xl px-3.5 py-2.5 text-sm border outline-none"
+                  style={{ backgroundColor: "var(--bg-page)", borderColor: "var(--border-soft)" }}
+                >
+                  {CITIES.map((c) => (
+                    <option key={c.key} value={c.name}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
             <div>
               <label className="block text-xs mb-1" style={{ color: "var(--text-secondary)" }}>
                 هدف شرب الماء اليومي (أكواب)
@@ -234,7 +238,7 @@ export function SettingsClient({ initialUser }: SettingsProps) {
             </div>
             <div>
               <label className="block text-xs mb-1" style={{ color: "var(--text-secondary)" }}>
-                هدف القرآن الأسبوعي (صفحات)
+                {cfg.scriptureGoalLabel}
               </label>
               <input
                 type="number"
@@ -246,30 +250,32 @@ export function SettingsClient({ initialUser }: SettingsProps) {
             </div>
           </div>
 
-          <div className="pt-2">
-            <p className="text-xs mb-2" style={{ color: "var(--text-secondary)" }}>
-              تعديل يدوي لمواقيت الصلاة (بالدقائق: + أو -):
-            </p>
-            <div className="grid grid-cols-5 gap-2">
-              {(["fajr", "dhuhr", "asr", "maghrib", "isha"] as const).map((p) => (
-                <div key={p} className="text-center">
-                  <span className="text-[11px] block mb-1">{p}</span>
-                  <input
-                    type="number"
-                    value={offsets[p]}
-                    onChange={(e) =>
-                      setOffsets((prev) => ({
-                        ...prev,
-                        [p]: Number(e.target.value) || 0,
-                      }))
-                    }
-                    className="w-full rounded-xl px-2 py-1.5 text-xs border text-center outline-none"
-                    style={{ backgroundColor: "var(--bg-page)", borderColor: "var(--border-soft)" }}
-                  />
-                </div>
-              ))}
+          {!cfg.isChristian && (
+            <div className="pt-2">
+              <p className="text-xs mb-2" style={{ color: "var(--text-secondary)" }}>
+                تعديل يدوي لمواقيت الصلاة (بالدقائق: + أو -):
+              </p>
+              <div className="grid grid-cols-5 gap-2">
+                {(["fajr", "dhuhr", "asr", "maghrib", "isha"] as const).map((p) => (
+                  <div key={p} className="text-center">
+                    <span className="text-[11px] block mb-1">{p}</span>
+                    <input
+                      type="number"
+                      value={offsets[p]}
+                      onChange={(e) =>
+                        setOffsets((prev) => ({
+                          ...prev,
+                          [p]: Number(e.target.value) || 0,
+                        }))
+                      }
+                      className="w-full rounded-xl px-2 py-1.5 text-xs border text-center outline-none"
+                      style={{ backgroundColor: "var(--bg-page)", borderColor: "var(--border-soft)" }}
+                    />
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
 
           <label className="flex items-center gap-2 text-xs pt-2 cursor-pointer">
             <input
@@ -277,15 +283,14 @@ export function SettingsClient({ initialUser }: SettingsProps) {
               checked={trackMacros}
               onChange={(e) => setTrackMacros(e.target.checked)}
             />
-            <span>إظهار تتبع البروتين والسعرات في قسم التغذية</span>
+            <span>{cfg.calorieLabel}</span>
           </label>
         </section>
 
         <section className="card-surface p-5 sm:p-6 space-y-3">
           <h2 className="text-base font-bold">تخصيص أقسام الصفحة الرئيسية</h2>
           <p className="text-xs" style={{ color: "var(--text-secondary)" }}>
-            {gText(
-              gender,
+            {cfg.t(
               "أخفي أي قسم لا تحتاجينه حاليًا لتبقى صفحتكِ هادئة.",
               "أخفِ أي قسم لا تحتاجه حاليًا لتبقى صفحتك هادئة."
             )}

@@ -50,7 +50,7 @@ export default function RegisterPage() {
         setLoading(false);
         return;
       }
-      router.push("/");
+      router.push("/onboarding");
       router.refresh();
     } catch {
       setError("تعذر الاتصال بالخادم، حاول مجددًا");

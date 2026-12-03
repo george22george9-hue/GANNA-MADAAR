@@ -18,8 +18,8 @@ import { ProgressRing } from "@/components/ui/ProgressRing";
 import { useOffline } from "@/components/providers/OfflineProvider";
 import { useToast } from "@/components/providers/ToastProvider";
 import { getGreetingArabic } from "@/lib/dates";
-import { gText } from "@/lib/gender";
-import { PRAYER_LABELS, PRAYER_ORDER, type PrayerKey } from "@/lib/prayer-times";
+import { getProfileConfig } from "@/lib/profile-config";
+import { PRAYER_LABELS, type PrayerKey } from "@/lib/prayer-times";
 import type { DashboardSectionPref } from "@/db/schema";
 
 interface DashboardProps {
@@ -77,21 +77,13 @@ export function DashboardClient({
   const { safeMutate } = useOffline();
   const { showToast } = useToast();
 
+  const cfg = getProfileConfig(user.religion, user.gender);
   const greeting = getGreetingArabic(new Date().getHours(), user.gender);
-  const isChristian = user.religion === "christian";
-  const activePrayerKeys = isChristian
-    ? ["baaker", "third", "sixth", "ninth", "vespers", "compline"]
-    : PRAYER_ORDER;
-  const activePrayerLabels: Record<string, string> = isChristian
-    ? {
-        baaker: "باكر",
-        third: "الثالثة",
-        sixth: "السادسة",
-        ninth: "التاسعة",
-        vespers: "الغروب",
-        compline: "النوم",
-      }
-    : PRAYER_LABELS;
+  const isChristian = cfg.isChristian;
+  const activePrayerKeys = cfg.prayers.map((p) => p.key);
+  const activePrayerLabels: Record<string, string> = Object.fromEntries(
+    cfg.prayers.map((p) => [p.key, p.label])
+  );
   const isVisible = (id: string) =>
     sections.find((s) => s.id === id)?.visible ?? true;
 
@@ -235,7 +227,7 @@ export function DashboardClient({
   }).length;
 
   const balanceAxes = useMemo(() => {
-    const faithPct = Math.round((prayersDoneCount / 5) * 100);
+    const faithPct = Math.round((prayersDoneCount / Math.max(1, activePrayerKeys.length)) * 100);
     const waterPct = Math.min(100, Math.round((waterCups / Math.max(1, user.waterGoalCups)) * 100));
     const studyPct = Math.min(
       100,
@@ -255,12 +247,12 @@ export function DashboardClient({
         : 0;
 
     return [
-      { label: "العبادات", pct: faithPct, color: "var(--gold)" },
+      { label: isChristian ? "الروحانيات" : "العبادات", pct: faithPct, color: "var(--gold)" },
       { label: "الصحة", pct: waterPct, color: "var(--sage)" },
       { label: "الدراسة", pct: studyPct, color: "var(--rose)" },
       { label: "العادات", pct: habitsPct, color: "var(--sage-deep)" },
     ];
-  }, [prayersDoneCount, waterCups, user.waterGoalCups, tasksList, studyMinutesToday, habits, habitCounts]);
+  }, [prayersDoneCount, activePrayerKeys.length, isChristian, waterCups, user.waterGoalCups, tasksList, studyMinutesToday, habits, habitCounts]);
 
   return (
     <div className="space-y-6 animate-fade-in">
@@ -352,8 +344,7 @@ export function DashboardClient({
               value={focus}
               onChange={(e) => setFocus(e.target.value)}
               onBlur={handleSaveFocus}
-              placeholder={gText(
-                user.gender,
+              placeholder={cfg.t(
                 "ما أهم شيء واحد يهمكِ إنجازه اليوم بهدوء؟",
                 "ما أهم شيء واحد يهمك إنجازه اليوم بهدوء؟"
               )}
@@ -400,7 +391,7 @@ export function DashboardClient({
                   ({prayerTimes.nextPrayer.time})
                 </p>
               )}
-              <div className={`grid gap-1.5 ${isChristian ? "grid-cols-3 sm:grid-cols-6" : "grid-cols-5"}`}>
+              <div className={`grid gap-1.5 ${isChristian ? "grid-cols-4 sm:grid-cols-7" : "grid-cols-5"}`}>
                 {activePrayerKeys.map((key) => {
                   const status = prayerMap[key] || "unlogged";
                   const done = status !== "unlogged";
@@ -408,7 +399,7 @@ export function DashboardClient({
                     <button
                       key={key}
                       onClick={() => cyclePrayer(key)}
-                      title="اضغط لتسجيل الحالة"
+                      title={cfg.t("اضغطي لتسجيل الحالة", "اضغط لتسجيل الحالة")}
                       className="flex flex-col items-center py-2 px-1 rounded-2xl border text-[11px] font-medium soft-transition"
                       style={{
                         backgroundColor: done
@@ -578,24 +569,41 @@ export function DashboardClient({
               <div className="flex items-center gap-2">
                 <Sparkles className="w-4 h-4" style={{ color: "var(--sage)" }} />
                 <h2 className="text-base font-bold">العادات اليومية</h2>
+                {habits.length > 0 && (
+                  <span
+                    className="text-[11px] px-2 py-0.5 rounded-full font-semibold"
+                    style={{ backgroundColor: "var(--bg-sage-soft)", color: "var(--sage-deep)" }}
+                  >
+                    {habits.filter((h) => (habitCounts[h.id] || 0) >= h.targetCount).length}/{habits.length}
+                  </span>
+                )}
               </div>
               <Link
                 href="/habits"
-                className="text-xs hover:underline"
-                style={{ color: "var(--sage)" }}
+                className="text-xs font-semibold hover:underline"
+                style={{ color: "var(--sage-deep)" }}
               >
                 إدارة العادات
               </Link>
             </div>
 
             {habits.length === 0 ? (
-              <p className="text-sm py-6 text-center" style={{ color: "var(--text-muted)" }}>
-                {gText(
-                  user.gender,
-                  "لم تضيفي عادات بعد — يمكنكِ إضافتها من صفحة العادات.",
-                  "لم تضف عادات بعد — يمكنك إضافتها من صفحة العادات."
-                )}
-              </p>
+              <div className="py-6 text-center space-y-3">
+                <p className="text-sm" style={{ color: "var(--text-secondary)" }}>
+                  {cfg.t(
+                    "لم تضيفي عادات يومية بعد.",
+                    "لم تضف عادات يومية بعد."
+                  )}
+                </p>
+                <Link
+                  href="/habits"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl text-xs font-bold text-white"
+                  style={{ backgroundColor: "var(--sage)" }}
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>{cfg.t("أضيفي أول عادة", "أضف أول عادة")}</span>
+                </Link>
+              </div>
             ) : (
               <div className="space-y-2.5">
                 {habits.map((h) => {
@@ -657,7 +665,7 @@ export function DashboardClient({
                 type="text"
                 value={newTaskTitle}
                 onChange={(e) => setNewTaskTitle(e.target.value)}
-                placeholder={gText(user.gender, "أضيفي مهمة لليوم...", "أضف مهمة لليوم...")}
+                placeholder={cfg.t("أضيفي مهمة لليوم...", "أضف مهمة لليوم...")}
                 className="flex-1 rounded-2xl px-4 py-2.5 text-sm border outline-none"
                 style={{
                   backgroundColor: "var(--bg-page)",
@@ -676,8 +684,7 @@ export function DashboardClient({
 
             {tasksList.length === 0 ? (
               <p className="text-sm py-6 text-center" style={{ color: "var(--text-muted)" }}>
-                {gText(
-                  user.gender,
+                {cfg.t(
                   "لا توجد مهام مسجلة لليوم. استمتعي بيوم خفيف أو أضيفي مهمة جديدة.",
                   "لا توجد مهام مسجلة لليوم. استمتع بيوم خفيف أو أضف مهمة جديدة."
                 )}

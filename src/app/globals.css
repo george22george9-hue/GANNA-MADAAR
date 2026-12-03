@@ -7,16 +7,16 @@
   --bg-sage-soft: #E5EFE7;   /* Tinted Sage */
   --bg-rose-soft: #F7E8E8;   /* Tinted Dusty Rose */
 
-  --text-primary: #1F2421;   /* Crisp Warm Charcoal */
-  --text-secondary: #4E5550; /* Clear Stone */
-  --text-muted: #757C77;
+  --text-primary: #1B201D;   /* Crisp Warm Charcoal */
+  --text-secondary: #3A413C; /* WCAG AA+ Stone */
+  --text-muted: #525954;     /* WCAG AA Muted Stone */
 
-  --sage: #628455;           /* Rich Soft Sage Green */
-  --sage-deep: #4A6A3E;
-  --sage-hover: #4F6F43;
-  --rose: #C27F77;           /* Rich Dusty Rose */
-  --rose-deep: #A5635B;
-  --rose-hover: #AD6B63;
+  --sage: #4B6D40;           /* WCAG AA Soft Sage Green */
+  --sage-deep: #395530;
+  --sage-hover: #3F5E35;
+  --rose: #B36961;           /* WCAG AA Dusty Rose */
+  --rose-deep: #8C473F;
+  --rose-hover: #9C534B;
   --gold: #C9A24D;           /* Warm Soft Gold */
   --gold-soft: #F4EAD0;
   --sand: #D5C5B0;           /* Warm Sand */

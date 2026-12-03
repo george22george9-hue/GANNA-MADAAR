@@ -39,6 +39,9 @@ export const users = pgTable("users", {
   appName: text("app_name").notNull().default("GANNA"),
   religion: text("religion").notNull().default("muslim"), // muslim | christian
   gender: text("gender").notNull().default("female"), // female | male
+  onboardingCompleted: boolean("onboarding_completed").notNull().default(false),
+  heightCm: real("height_cm"),
+  sleepGoalHours: real("sleep_goal_hours").notNull().default(8),
   city: text("city").notNull().default("Cairo"),
   latitude: real("latitude").notNull().default(30.0444),
   longitude: real("longitude").notNull().default(31.2357),

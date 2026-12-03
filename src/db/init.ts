@@ -23,6 +23,9 @@ export async function ensureSchema(exec: (sql: string) => Promise<unknown>) {
 
     ALTER TABLE users ADD COLUMN IF NOT EXISTS religion TEXT NOT NULL DEFAULT 'muslim';
     ALTER TABLE users ADD COLUMN IF NOT EXISTS gender TEXT NOT NULL DEFAULT 'female';
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS onboarding_completed BOOLEAN NOT NULL DEFAULT FALSE;
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS height_cm REAL;
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS sleep_goal_hours REAL NOT NULL DEFAULT 8;
 
     CREATE TABLE IF NOT EXISTS daily_checkins (
       id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

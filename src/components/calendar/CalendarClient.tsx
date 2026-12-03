@@ -308,7 +308,11 @@ export function CalendarClient({
         <div className="flex items-center justify-between">
           <h2 className="text-base font-bold">جدول يوم {selectedDate}</h2>
           <span className="text-xs" style={{ color: "var(--text-muted)" }}>
-            اسحبي أي مهمة لأي يوم في التقويم لتغيير موعدها
+            {gText(
+              gender,
+              "اسحبي أي مهمة لأي يوم في التقويم لتغيير موعدها",
+              "اسحب أي مهمة لأي يوم في التقويم لتغيير موعدها"
+            )}
           </span>
         </div>
 
@@ -317,7 +321,11 @@ export function CalendarClient({
             type="text"
             value={newTitle}
             onChange={(e) => setNewTitle(e.target.value)}
-            placeholder="أضيفي مهمة أو موعدًا لهذا اليوم..."
+            placeholder={gText(
+              gender,
+              "أضيفي مهمة أو موعدًا لهذا اليوم...",
+              "أضف مهمة أو موعدًا لهذا اليوم..."
+            )}
             className="flex-1 rounded-2xl px-4 py-2.5 text-sm border outline-none"
             style={{ backgroundColor: "var(--bg-page)", borderColor: "var(--border-soft)" }}
           />

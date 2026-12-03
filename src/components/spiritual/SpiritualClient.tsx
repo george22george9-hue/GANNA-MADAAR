@@ -11,9 +11,9 @@ import {
   MapPin,
   Heart,
 } from "lucide-react";
-import { PRAYER_LABELS, PRAYER_ORDER, type PrayerKey } from "@/lib/prayer-times";
+import { type PrayerKey } from "@/lib/prayer-times";
 import { addDaysISO, getLastNDays } from "@/lib/dates";
-import { gText } from "@/lib/gender";
+import { getProfileConfig } from "@/lib/profile-config";
 import { useOffline } from "@/components/providers/OfflineProvider";
 import { useToast } from "@/components/providers/ToastProvider";
 
@@ -83,35 +83,13 @@ export function SpiritualClient({
     salat: 10,
   });
 
-  const isChristian = religion === "christian";
-  const activePrayerKeys = isChristian
-    ? ["baaker", "third", "sixth", "ninth", "vespers", "compline"]
-    : PRAYER_ORDER;
-  const activePrayerLabels: Record<string, string> = isChristian
-    ? {
-        baaker: "صلاة باكر",
-        third: "الساعة الثالثة",
-        sixth: "الساعة السادسة",
-        ninth: "الساعة التاسعة",
-        vespers: "صلاة الغروب",
-        compline: "صلاة النوم",
-      }
-    : PRAYER_LABELS;
-
-  const TASBEEH_ITEMS = isChristian
-    ? [
-        { id: "jesus", text: "يا ربي يسوع المسيح ارحمني", target: 33 },
-        { id: "holy", text: "قدوس الله، قدوس القوي، قدوس الحي الذي لا يموت", target: 3 },
-        { id: "thanks", text: "نشكرك يا الله على كل حال", target: 10 },
-        { id: "glory", text: "المجد للآب والابن والروح القدس", target: 12 },
-      ]
-    : [
-        { id: "subhan", text: "سبحان الله وبحمده", target: 33 },
-        { id: "hamd", text: "الحمد لله رب العالمين", target: 33 },
-        { id: "akbar", text: "الله أكبر", target: 33 },
-        { id: "istighfar", text: "أستغفر الله العظيم وأتوب إليه", target: 100 },
-        { id: "salat", text: "اللهم صلِّ وسلم على نبينا محمد", target: 10 },
-      ];
+  const cfg = getProfileConfig(religion, gender);
+  const isChristian = cfg.isChristian;
+  const activePrayerKeys = cfg.prayers.map((p) => p.key);
+  const activePrayerLabels: Record<string, string> = Object.fromEntries(
+    cfg.prayers.map((p) => [p.key, p.label])
+  );
+  const TASBEEH_ITEMS = cfg.tasbeehItems;
 
   const tapTasbeeh = (id: string, target: number) => {
     setTasbeehCounts((prev) => {
@@ -162,8 +140,8 @@ export function SpiritualClient({
     const done = logs.filter(
       (l) => last7Days.includes(l.date) && l.status !== "unlogged"
     ).length;
-    return Math.round((done / 35) * 100);
-  }, [logs, last7Days]);
+    return Math.min(100, Math.round((done / (activePrayerKeys.length * 7)) * 100));
+  }, [logs, last7Days, activePrayerKeys.length]);
 
   const weeklyQuranTotal = useMemo(() => {
     const otherDays = initialCheckins
@@ -186,10 +164,9 @@ export function SpiritualClient({
       quranReflection,
     });
     showToast(
-      gText(
-        gender,
-        "تقبل الله منكِ، تم حفظ ورد اليوم",
-        "تقبل الله منك، تم حفظ ورد اليوم"
+      cfg.t(
+        "تم حفظ وردكِ الروحي اليوم",
+        "تم حفظ وردك الروحي اليوم"
       )
     );
   };
@@ -237,23 +214,21 @@ export function SpiritualClient({
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2">
             <MoonStar className="w-6 h-6" style={{ color: "var(--sage)" }} />
-            <span>السكينة والعبادات</span>
+            <span>{cfg.spiritualTitle}</span>
           </h1>
           <p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>
-            {gText(
-              gender,
-              "سجلكِ الشخصي بينكِ وبين الله — خطوة هادئة ومستمرة برفق.",
-              "سجلك الشخصي بينك وبين الله — خطوة هادئة ومستمرة برفق."
-            )}
+            {cfg.spiritualSubtitle}
           </p>
         </div>
-        <div
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-medium self-start"
-          style={{ backgroundColor: "var(--bg-card)", border: "1px solid var(--border-soft)" }}
-        >
-          <MapPin className="w-3.5 h-3.5" style={{ color: "var(--sage)" }} />
-          <span>مواقيت {city}</span>
-        </div>
+        {!isChristian && (
+          <div
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-medium self-start"
+            style={{ backgroundColor: "var(--bg-card)", border: "1px solid var(--border-soft)" }}
+          >
+            <MapPin className="w-3.5 h-3.5" style={{ color: "var(--sage)" }} />
+            <span>مواقيت {city}</span>
+          </div>
+        )}
       </div>
 
       {/* Stats Strip */}
@@ -285,7 +260,7 @@ export function SpiritualClient({
       {/* 5 Prayers */}
       <section className="card-surface p-5 sm:p-6">
         <h2 className="text-base font-bold mb-4">
-          {isChristian ? "صلوات اليوم (الأجبية)" : "صلوات اليوم"}
+          {cfg.prayersSectionTitle}
         </h2>
         <div className="space-y-3">
           {activePrayerKeys.map((key) => {
@@ -432,10 +407,9 @@ export function SpiritualClient({
                 type="text"
                 value={newWorshipTitle}
                 onChange={(e) => setNewWorshipTitle(e.target.value)}
-                placeholder={gText(
-                  gender,
-                  "أضيفي عبادة (مثال: صلاة الضحى، صدقة)",
-                  "أضف عبادة (مثال: صلاة الضحى، صدقة)"
+                placeholder={cfg.t(
+                  "أضيفي صلاة أو ممارسة روحية",
+                  "أضف صلاة أو ممارسة روحية"
                 )}
                 className="flex-1 rounded-2xl px-3.5 py-2 text-sm border outline-none"
                 style={{ backgroundColor: "var(--bg-page)", borderColor: "var(--border-soft)" }}
@@ -539,15 +513,7 @@ export function SpiritualClient({
               rows={4}
               value={quranReflection}
               onChange={(e) => setQuranReflection(e.target.value)}
-              placeholder={
-                isChristian
-                  ? "مثال: إنجيل يوحنا الإصحاح 3 — آية لمست قلبك اليوم أو تأمل..."
-                  : gText(
-                      gender,
-                      "آية استوقفتكِ اليوم، أو دعاء قريب إلى قلبكِ...",
-                      "آية استوقفتك اليوم، أو دعاء قريب إلى قلبك..."
-                    )
-              }
+              placeholder={cfg.scriptureNotesPlaceholder}
               className="w-full rounded-2xl px-4 py-3 text-sm border outline-none"
               style={{ backgroundColor: "var(--bg-page)", borderColor: "var(--border-soft)" }}
             />

@@ -1,4 +1,3 @@
-import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { getDb } from "@/db";
 import {
@@ -16,6 +15,7 @@ import { getTodayISO, formatHijriArabic, formatGregorianArabic } from "@/lib/dat
 import { computePrayerTimes } from "@/lib/prayer-times";
 import { AppShell } from "@/components/ui/AppShell";
 import { DashboardClient } from "@/components/dashboard/DashboardClient";
+import { LandingPage } from "@/components/landing/LandingPage";
 import { DEFAULT_DASHBOARD_SECTIONS } from "@/config/app";
 
 export const dynamic = "force-dynamic";
@@ -23,7 +23,7 @@ export const dynamic = "force-dynamic";
 export default async function HomePage() {
   const user = await getCurrentUser();
   if (!user) {
-    redirect("/login");
+    return <LandingPage />;
   }
 
   const today = getTodayISO();

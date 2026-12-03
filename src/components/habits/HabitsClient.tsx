@@ -122,6 +122,13 @@ export function HabitsClient({
   };
 
   const activeHabits = habits.filter((h) => h.isActive);
+  const todayDoneCount = activeHabits.filter(
+    (h) => getLogCount(h.id, today) >= h.targetCount
+  ).length;
+  const todayRate =
+    activeHabits.length > 0
+      ? Math.round((todayDoneCount / activeHabits.length) * 100)
+      : 0;
   const weeklyDoneCount = activeHabits.reduce(
     (sum, h) =>
       sum +
@@ -145,11 +152,19 @@ export function HabitsClient({
             الاستمرارية الهادئة أهم من الكمال — كل يوم فرصة جديدة.
           </p>
         </div>
-        <div
-          className="px-4 py-2 rounded-2xl text-xs font-semibold self-start"
-          style={{ backgroundColor: "var(--bg-sage-soft)", color: "var(--sage)" }}
-        >
-          معدل الإنجاز الأسبوعي: {weeklyRate}%
+        <div className="flex flex-wrap gap-2 self-start">
+          <div
+            className="px-3.5 py-2 rounded-2xl text-xs font-semibold"
+            style={{ backgroundColor: "var(--bg-sage-soft)", color: "var(--sage-deep)" }}
+          >
+            النشطة: {activeHabits.length} • اليوم: {todayDoneCount}/{activeHabits.length} ({todayRate}%)
+          </div>
+          <div
+            className="px-3.5 py-2 rounded-2xl text-xs font-semibold"
+            style={{ backgroundColor: "var(--gold-soft)", color: "var(--text-primary)" }}
+          >
+            الأسبوع: {weeklyRate}%
+          </div>
         </div>
       </div>
 

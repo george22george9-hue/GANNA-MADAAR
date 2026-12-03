@@ -129,13 +129,22 @@ export default function LoginPage() {
           </div>
 
           <div>
-            <label
-              htmlFor="login-pw"
-              className="block text-xs font-semibold mb-1.5"
-              style={{ color: "var(--text-secondary)" }}
-            >
-              كلمة المرور
-            </label>
+            <div className="flex items-center justify-between mb-1.5">
+              <label
+                htmlFor="login-pw"
+                className="block text-xs font-semibold"
+                style={{ color: "var(--text-secondary)" }}
+              >
+                كلمة المرور
+              </label>
+              <Link
+                href="/forgot-password"
+                className="text-xs font-semibold hover:underline"
+                style={{ color: "var(--sage-deep)" }}
+              >
+                نسيت كلمة المرور؟
+              </Link>
+            </div>
             <div className="relative">
               <input
                 id="login-pw"
