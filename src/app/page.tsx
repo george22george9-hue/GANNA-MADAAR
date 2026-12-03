@@ -1,69 +1,119 @@
-import Image from "next/image";
+import { redirect } from "next/navigation";
+import { getCurrentUser } from "@/lib/auth";
+import { getDb } from "@/db";
+import {
+  dailyCheckins,
+  prayerLogs,
+  tasks,
+  habits,
+  habitLogs,
+  studySessions,
+  workouts,
+  workoutSplits,
+} from "@/db/schema";
+import { and, asc, eq } from "drizzle-orm";
+import { getTodayISO, formatHijriArabic, formatGregorianArabic } from "@/lib/dates";
+import { computePrayerTimes } from "@/lib/prayer-times";
+import { AppShell } from "@/components/ui/AppShell";
+import { DashboardClient } from "@/components/dashboard/DashboardClient";
+import { DEFAULT_DASHBOARD_SECTIONS } from "@/config/app";
 
-export default function Home() {
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  const user = await getCurrentUser();
+  if (!user) {
+    redirect("/login");
+  }
+
+  const today = getTodayISO();
+  const db = await getDb();
+
+  const [
+    [checkin],
+    todayPrayers,
+    todayTasks,
+    activeHabits,
+    todayHabitLogs,
+    todayStudy,
+    todayWorkouts,
+    splits,
+  ] = await Promise.all([
+    db
+      .select()
+      .from(dailyCheckins)
+      .where(and(eq(dailyCheckins.userId, user.id), eq(dailyCheckins.date, today)))
+      .limit(1),
+    db
+      .select()
+      .from(prayerLogs)
+      .where(and(eq(prayerLogs.userId, user.id), eq(prayerLogs.date, today))),
+    db
+      .select()
+      .from(tasks)
+      .where(and(eq(tasks.userId, user.id), eq(tasks.dueDate, today)))
+      .orderBy(asc(tasks.completed)),
+    db
+      .select()
+      .from(habits)
+      .where(and(eq(habits.userId, user.id), eq(habits.isActive, true))),
+    db
+      .select()
+      .from(habitLogs)
+      .where(and(eq(habitLogs.userId, user.id), eq(habitLogs.date, today))),
+    db
+      .select()
+      .from(studySessions)
+      .where(and(eq(studySessions.userId, user.id), eq(studySessions.date, today))),
+    db
+      .select()
+      .from(workouts)
+      .where(and(eq(workouts.userId, user.id), eq(workouts.date, today))),
+    db.select().from(workoutSplits).where(eq(workoutSplits.userId, user.id)),
+  ]);
+
+  const prayerTimes = computePrayerTimes(
+    user.latitude,
+    user.longitude,
+    new Date(),
+    user.prayerOffsets
+  );
+
+  const dayOfWeek = new Date().getDay();
+  const todaySplit = splits.find((s) => s.dayOfWeek === dayOfWeek) ?? null;
+
+  const sections =
+    user.dashboardSections && user.dashboardSections.length > 0
+      ? user.dashboardSections
+      : [...DEFAULT_DASHBOARD_SECTIONS];
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <AppShell appName={user.appName} userName={user.name}>
+      <DashboardClient
+        user={{
+          name: user.name,
+          religion: (user.religion as "muslim" | "christian") || "muslim",
+          gender: (user.gender as "female" | "male") || "female",
+          waterGoalCups: user.waterGoalCups,
+          weeklyStudyGoalHours: user.weeklyStudyGoalHours,
+        }}
+        today={today}
+        hijriDate={formatHijriArabic()}
+        gregorianDate={formatGregorianArabic()}
+        initialCheckin={checkin ?? null}
+        initialPrayers={todayPrayers}
+        prayerTimes={{
+          formatted: prayerTimes.formatted,
+          nextPrayer: prayerTimes.nextPrayer,
+        }}
+        initialTasks={todayTasks}
+        habits={activeHabits}
+        initialHabitLogs={todayHabitLogs}
+        studyMinutesToday={todayStudy.reduce((s, x) => s + x.durationMinutes, 0)}
+        todayWorkout={todayWorkouts[0] ?? null}
+        todaySplit={todaySplit}
+        sections={sections}
+      />
+    </AppShell>
   );
 }
