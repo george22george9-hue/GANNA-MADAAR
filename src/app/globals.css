@@ -2,18 +2,18 @@
 
 :root {
   --bg-page: #F7F3EB;        /* Warm Cream */
-  --bg-card: #FFFDF9;        /* Warm White */
+  --bg-card: #FFFDF8;        /* Warm White */
   --bg-subtle: #EFE9DE;      /* Soft Warm Stone */
   --bg-sage-soft: #E5EFE7;   /* Tinted Sage */
   --bg-rose-soft: #F7E8E8;   /* Tinted Dusty Rose */
 
-  --text-primary: #1B201D;   /* Crisp Warm Charcoal */
-  --text-secondary: #3A413C; /* WCAG AA+ Stone */
-  --text-muted: #525954;     /* WCAG AA Muted Stone */
+  --text-primary: #1F2A24;   /* Very Dark Green-Grey (WCAG AAA) */
+  --text-secondary: #4B5A52; /* WCAG AA+ Minimum */
+  --text-muted: #4B5A52;     /* WCAG AA+ Minimum (no pale grey) */
 
-  --sage: #4B6D40;           /* WCAG AA Soft Sage Green */
-  --sage-deep: #395530;
-  --sage-hover: #3F5E35;
+  --sage: #3E5C4B;           /* Dark Sage for #FFFFFF buttons */
+  --sage-deep: #2F4A3A;      /* Links and active states */
+  --sage-hover: #2F4A3A;
   --rose: #B36961;           /* WCAG AA Dusty Rose */
   --rose-deep: #8C473F;
   --rose-hover: #9C534B;
@@ -21,8 +21,8 @@
   --gold-soft: #F4EAD0;
   --sand: #D5C5B0;           /* Warm Sand */
 
-  --border-soft: #DDD5C7;
-  --shadow-soft: 0 6px 28px -6px rgba(31, 36, 33, 0.08);
+  --border-soft: #D8E0D5;
+  --shadow-soft: 0 6px 28px -6px rgba(31, 42, 36, 0.08);
 }
 
 html.dark {
@@ -105,6 +105,12 @@ body {
 
 .animate-fade-in {
   animation: fadeIn 0.3s ease-out forwards;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-secondary);
+  opacity: 1;
 }
 
 input:-webkit-autofill,
